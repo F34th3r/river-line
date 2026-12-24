@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>The River Line</title>
-<!-- The River Line. three.js (MIT, three.js authors), PeerJS (MIT, Michelle Bu, Eric Zhang and others), Jost and Goudy Bookletter 1911 (SIL Open Font License), card and chip recordings by Kenney (CC0), 3D models made with Tripo, paintings, sounds and some music made with Astrocade. -->
+<!-- The River Line. three.js (MIT, three.js authors), PeerJS (MIT, Michelle Bu, Eric Zhang and others), meshoptimizer (MIT, Arseny Kapoulkine), Jost and Goudy Bookletter 1911 (SIL Open Font License), card and chip recordings by Kenney (CC0), 3D models made with Tripo, paintings, sounds and some music made with Astrocade. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0b0d12">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=a988ad5c">
 </head>
 <body>
 <canvas id="view" aria-label="Poker table on a night train"></canvas>
@@ -33,6 +33,7 @@
   <div id="tags"></div>
   <div id="pot" hidden></div>
   <div id="big" aria-live="polite"></div>
+  <div id="turn" role="status"></div>
   <div id="third"></div>
   <div id="subs" aria-live="polite"></div>
   <div id="dock" hidden></div>
@@ -46,6 +47,7 @@
   <div id="toasts" aria-live="polite"></div>
   <div id="foot">
     <div id="mine"><b id="handName"></b><span id="sure" hidden></span></div>
+    <div id="cash" hidden role="status" aria-label="Your chips"><i aria-hidden="true"></i><b>0</b><small></small><em></em></div>
     <button id="bSkip" hidden>Speed up</button>
     <button id="bPre" hidden>Check or fold</button>
     <div id="use"></div>
@@ -72,6 +74,6 @@
 <div id="fade"></div>
 <script>window.IMG=k=>"img/"+k+".webp"</script>
 <script src="peerjs.min.js"></script>
-<script src="game.js"></script>
+<script src="game.js?v=4e7f3cb8"></script>
 </body>
 </html>
