@@ -118,9 +118,11 @@ input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; hei
   #cash { left: 0; bottom: calc(100% + 10px); transform: none; } #foot { grid-template-columns: 100%; } #mine { min-width: 0; } #row { gap: 8px; } #row button { height: 68px; border-radius: 15px; } #row b { font-size: 20px; }
   #hud:has(#tray:not([hidden])) #cash { opacity: 0; } #turn { top: 40%; padding: 12px 46px 15px; width: 100vw; } #turn b { font-size: 46px; } #turn span { font-size: 20px; } #presets button { height: 50px; font-size: 15.5px; } #slide { grid-template-columns: 52px 1fr 52px; } #slide button { height: 50px; }
 }
-@media (max-height: 480px) and (min-aspect-ratio: 1/1) { #cash { bottom: 27px; column-gap: 7px; padding: 3px 13px 4px 8px; } #cash b { font-size: 19px; } #cash i { width: 21px; height: 21px; } #cash { grid-template-columns: 21px auto; } #cash small { font-size: 12px; } #turn { top: 20%; } #row button { height: 56px; } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { #cash { bottom: 27px; column-gap: 7px; padding: 3px 13px 4px 8px; } #cash b { font-size: 19px; } #cash i { width: 21px; height: 21px; } #cash { grid-template-columns: 21px auto; } #cash small { font-size: 12px; } #turn { top: 20%; } #row button { height: 56px; } #cash { left: calc(14vw - var(--l)); } #mine { left: calc(14vw - var(--l)); } }
 @media (pointer: coarse) { .icon { width: 48px; height: 48px; } input[type=range]::-webkit-slider-thumb { width: 38px; height: 38px; margin-top: -15.5px; } #act { width: min(100%, max(60vw, 470px), 780px); } #slide button, #presets button { min-height: 48px; } }
 
+/* low and wide: the buttons sit between the chip counter and the button for emotions */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { #act { left: 0; justify-self: end; width: min(560px, calc(100% - 142px)); } }
 @media (pointer: coarse) and (min-aspect-ratio: 1/1) and (min-height: 600px) { #cash { left: calc(11.5vw - var(--l)); } #mine { left: calc(12.5vw - var(--l)); } #act { left: 6vw; } }
 
 /* Round three: painted cards, the travelling case, the dock, talk, the trolley, the map and the newspaper */
