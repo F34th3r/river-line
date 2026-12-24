@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The River Line</title>
+<!-- The River Line. three.js (MIT, three.js authors), PeerJS (MIT, Michelle Bu, Eric Zhang and others), Jost and Goudy Bookletter 1911 (SIL Open Font License), card and chip recordings by Kenney (CC0), 3D models made with Tripo, paintings, sounds and some music made with Astrocade. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0d12">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Poker table on a night train"></canvas>
+
+<section id="boot">
+  <div class="logo">
+    <h1>The River Line</h1>
+    <svg viewBox="0 0 520 40" aria-hidden="true"><path d="M6 24H130l22-12H300l26 14H514" fill="none" stroke="currentColor" stroke-width="3"/><g fill="#0b0d12" stroke="currentColor" stroke-width="3"><circle cx="34" cy="24" r="7"/><circle cx="176" cy="12" r="7"/><circle cx="260" cy="12" r="7"/><circle cx="366" cy="26" r="7"/><circle cx="486" cy="26" r="7"/></g><rect id="bootTrain" x="6" y="0" width="26" height="9" rx="3" fill="currentColor"/></svg>
+  </div>
+  <p id="bootMsg">Lighting the boiler</p>
+</section>
+
+<div id="hud" hidden>
+  <header id="top">
+    <div id="plaque"><b id="carName"></b><span id="blinds"></span><i id="level" aria-hidden="true"></i><div id="dare" hidden></div><div id="buffs" hidden></div></div>
+    <div id="tools">
+      <button id="bCase" class="icon" aria-label="Your travelling case"><svg viewBox="0 0 24 24"><path d="M4 8h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8zM8.5 8V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V8M7 8v12M17 8v12"/></svg></button>
+      <button id="bNote" class="icon" aria-label="Notebook"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M9.5 8h6M9.5 12h6M9.5 16h3.5M4 7h3M4 12h3M4 17h3"/></svg></button>
+      <button id="bRank" class="icon" aria-label="Hand ranking"><svg viewBox="0 0 24 24"><path d="M8.5 6.2 16 4.4a1.5 1.5 0 0 1 1.8 1.1l2.5 10.4a1.5 1.5 0 0 1-1.1 1.8l-4 1M5.7 6.5h7.6A1.7 1.7 0 0 1 15 8.2v10.1a1.7 1.7 0 0 1-1.7 1.7H5.7A1.7 1.7 0 0 1 4 18.3V8.2a1.7 1.7 0 0 1 1.7-1.7zM9.5 10.2l2.2 3-2.2 3-2.2-3z"/></svg></button>
+      <button id="bMenu" class="icon" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </header>
+  <div id="tags"></div>
+  <div id="pot" hidden></div>
+  <div id="big" aria-live="polite"></div>
+  <div id="third"></div>
+  <div id="subs" aria-live="polite"></div>
+  <div id="dock" hidden></div>
+  <div id="pop" hidden></div>
+  <div id="wire" hidden></div>
+  <div id="gain" hidden></div>
+  <div id="picked" hidden></div>
+  <div id="hover" hidden></div>
+  <div id="peel" hidden><span></span><button id="peelGo">Turn it over</button></div>
+  <div id="ask" hidden></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="foot">
+    <div id="mine"><b id="handName"></b><span id="sure" hidden></span></div>
+    <button id="bSkip" hidden>Speed up</button>
+    <button id="bPre" hidden>Check or fold</button>
+    <div id="use"></div>
+    <div id="coach"></div>
+    <div id="act" hidden>
+      <i id="clock" hidden><u></u></i>
+      <div id="tray" hidden>
+        <div id="presets"></div>
+        <div id="slide"><button id="minus" aria-label="Less">−</button><input id="amount" type="range" min="0" max="100" value="0" aria-label="Bet size"><button id="plus" aria-label="More">+</button></div>
+      </div>
+      <div id="row">
+        <button id="bRead" class="read" aria-label="Read an opponent"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><i id="pips"></i></button>
+        <button id="bFold" class="fold"><b>Fold</b></button>
+        <button id="bCall" class="call"><b>Check</b><small></small></button>
+        <button id="bRaise" class="raise"><b>Raise</b><small></small><em></em></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="lens" hidden></div>
+<div id="screen" hidden></div>
+<div id="tip" hidden></div>
+<div id="fade"></div>
+<script>window.IMG=k=>"img/"+k+".webp"</script>
+<script src="peerjs.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
