@@ -146,6 +146,8 @@ input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; hei
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) { .capsule #act { width: min(560px, calc(100% - 142px)); } .capsule #oval { padding: 5px; } .capsule #row { padding: 4px; gap: 5px; } .capsule #row button { height: 48px; } .capsule #row button b { font-size: 16.5px; } .capsule #row small, .capsule #row small:empty { font-size: 12.5px; height: 14px; line-height: 14px; } .capsule #tray { bottom: calc(100% + 8px); padding: 8px 12px; } .capsule #subs { bottom: auto; } .capsule .film #subs { bottom: calc(var(--b) + 76px); } }
 .picking #tray { grid-template-columns: 1fr !important; }
 @media (max-height: 480px) { #hud:has(#begbox:not([hidden])) #bEmo { display: none !important; } }
+/* the bar moves aside for the chip counter, and only as far as it has to */
+@media (min-aspect-ratio: 1/1) and (min-height: 481px) { .capsule #act { --w: min(680px, calc(85vw - 130px)); --s: 100px; width: var(--w); left: max(0px, calc(var(--s) + var(--w) / 2 - 35vw)); } .capsule.party-on #act { --w: min(680px, calc(85vw - 200px)); --s: 135px; } }
 
 /* Round three: painted cards, the travelling case, the dock, talk, the trolley, the map and the newspaper */
 :root { --gold: linear-gradient(180deg, #f3d798, #c08a3a 48%, #8a5a20 52%, #dcb168); }
