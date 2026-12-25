@@ -144,10 +144,17 @@ input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; hei
 .capsule .film #act { opacity: .3; } .capsule .film #subs { bottom: calc(var(--b) + 104px); } .capsule #subs { bottom: calc(var(--b) + 104px); }
 @media (max-aspect-ratio: 85/100) { .capsule #act { width: 100%; } .capsule #oval { padding: 5px; } .capsule #row { padding: 5px; gap: 4px; } .capsule #row button { height: 60px; padding: 0 2px; } .capsule #row button b { font-size: 16px; } .capsule #row small, .capsule #row small:empty { font-size: 12px; } .capsule #row .read { flex-basis: 46px; } .capsule.party-on #bEmo { bottom: calc(var(--b) + 96px); } .capsule.party-on #hud:has(#tray:not([hidden])) #bEmo { display: none; } .capsule .film #subs { bottom: calc(var(--b) + 110px); } .capsule #subs { bottom: auto; } }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) { .capsule #act { width: min(560px, calc(100% - 142px)); } .capsule #oval { padding: 5px; } .capsule #row { padding: 4px; gap: 5px; } .capsule #row button { height: 48px; } .capsule #row button b { font-size: 16.5px; } .capsule #row small, .capsule #row small:empty { font-size: 12.5px; height: 14px; line-height: 14px; } .capsule #tray { bottom: calc(100% + 8px); padding: 8px 12px; } .capsule #subs { bottom: auto; } .capsule .film #subs { bottom: calc(var(--b) + 76px); } }
-.picking #tray { grid-template-columns: 1fr !important; }
 @media (max-height: 480px) { #hud:has(#begbox:not([hidden])) #bEmo { display: none !important; } }
 /* the bar moves aside for the chip counter, and only as far as it has to */
 @media (min-aspect-ratio: 1/1) and (min-height: 481px) { .capsule #act { --w: min(680px, calc(85vw - 130px)); --s: 100px; width: var(--w); left: max(0px, calc(var(--s) + var(--w) / 2 - 35vw)); } .capsule.party-on #act { --w: min(680px, calc(85vw - 200px)); --s: 135px; } }
+
+/* easier to read: the cards on the table repeated under the pot, stronger on phones and also on tablets */
+.bd i { background: #fffaf0; box-shadow: 0 2px 5px rgba(0, 0, 0, .45); }
+@media (pointer: coarse) and (min-width: 621px) and (min-height: 481px) {
+  #pot { margin-top: -38px; text-align: center; border-radius: 18px; padding: 6px 16px 8px; font-size: 25px; background: rgba(12, 9, 7, .86); } #pot small { font-size: 18px; color: #e9dcc4; } .bd { display: flex; gap: 6px; margin: 6px -4px 2px; } .bd i { font-size: 33px; min-width: 52px; padding: 9px 7px 7px; border-radius: 9px; } .bd em { font-size: 30px; }
+  .tag .plate { background: rgba(12, 9, 7, .84); padding: 6px 14px 7px; min-width: 92px; } .tag .plate b { font-size: 18px; } .tag .plate span { font-size: 21px; color: #ffd68a; } #cash { background: rgba(12, 9, 7, .9); } #cash b { font-size: 28px; color: #ffdc98; } #cash small { font-size: 16px; color: #e9dcc4; } #mine b { font-size: 22px; } #plaque b { font-size: 21px; } #plaque span { font-size: 19px; color: #e9dcc4; } #picked { font-size: 34px; } #picked small { font-size: 17px; opacity: .9; }
+}
+.picking #tray { background: rgba(17, 14, 12, .82) !important; }
 
 /* Round three: painted cards, the travelling case, the dock, talk, the trolley, the map and the newspaper */
 :root { --gold: linear-gradient(180deg, #f3d798, #c08a3a 48%, #8a5a20 52%, #dcb168); }
@@ -208,7 +215,7 @@ input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; hei
 
 /* ---- picking chips ---- */
 #picked, #hover { position: absolute; left: 0; top: 0; pointer-events: none; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; will-change: transform; } #picked { padding: 5px 18px 6px; border-radius: 22px; background: linear-gradient(180deg, #f0cd8c, #c79243); color: #241505; font-size: 24px; text-align: center; box-shadow: 0 8px 26px rgba(0, 0, 0, .55); } #picked small { display: block; font-size: 13px; font-weight: 600; opacity: .75; line-height: 1; margin-bottom: 1px; } #hover { font-size: 17px; padding: 2px 10px 3px; border-radius: 10px; background: rgba(17, 14, 12, .88); }
-.picking #slide { display: none; } .picking #tray { background: rgba(17, 14, 12, .5); } .picking #mine, .picking #tags, .picking #coach { opacity: 0; } #row .raise.wait { background: #5a4a34; color: #e8d9ba; } .picking .tag .plate { pointer-events: none; }
+.picking #tray { background: rgba(17, 14, 12, .5); } .picking #mine, .picking #tags, .picking #coach { opacity: 0; } #row .raise.wait { background: #5a4a34; color: #e8d9ba; } .picking .tag .plate { pointer-events: none; }
 
 @media (max-width: 700px), (max-height: 560px) {
   #dock { gap: 6px; top: 20%; grid-template-rows: repeat(3, auto); } .dk { width: 42px; height: 54px; } #pop { left: 50%; top: 50%; translate: -50% -50%; background: rgba(10, 8, 7, .94); border-radius: 16px; padding: 14px; width: 250px; box-shadow: 0 0 0 1px var(--edge), 0 20px 60px #000; } #pop .rc { --w: 150px; } #pop p { display: block; font-size: 15px; text-align: center; line-height: 1.3; }
