@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#0b0d12">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2215%22 fill=%22%239a2f2e%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23f4ecdc%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=befc31fd">
-<script>(function(){var V='0486f128';function look(ok){fetch(location.pathname,{cache:'reload'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/game\.js\?v=(\w+)"/);if(!m||m[1]===V||!ok())return;try{if(sessionStorage.rlv===m[1])return;sessionStorage.rlv=m[1]}catch(e){return}location.reload()}).catch(function(){})}look(function(){return performance.now()<9000})})()</script>
+<link rel="stylesheet" href="style.css?v=aaea72e8">
+<script>(function(){var V='dd4b3459';function look(ok){fetch(location.pathname,{cache:'reload'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/game\.js\?v=(\w+)"/);if(!m||m[1]===V||!ok())return;try{if(sessionStorage.rlv===m[1])return;sessionStorage.rlv=m[1]}catch(e){return}location.reload()}).catch(function(){})}look(function(){return performance.now()<9000})})()</script>
 </head>
 <body>
 <canvas id="view" aria-label="Poker table on a night train"></canvas>
@@ -60,12 +60,14 @@
         <div id="presets"></div>
         <div id="slide"><button id="minus" aria-label="Less">−</button><input id="amount" type="range" min="0" max="100" value="0" aria-label="Bet size"><button id="plus" aria-label="More">+</button></div>
       </div>
-      <div id="row">
+      <div id="oval"><div id="row">
         <button id="bRead" class="read" aria-label="Read an opponent"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><i id="pips"></i></button>
         <button id="bFold" class="fold"><b>Fold</b></button>
+        <button id="bCheck" class="check"><b>Check</b><small></small></button>
         <button id="bCall" class="call"><b>Check</b><small></small></button>
         <button id="bRaise" class="raise"><b>Raise</b><small></small><em></em></button>
-      </div>
+        <button id="bAll" class="allin" aria-label="All in, hold the button"><b>All in</b><small></small><em></em></button>
+      </div></div>
     </div>
   </div>
 </div>
@@ -76,6 +78,6 @@
 <div id="fade"></div>
 <script>window.IMG=k=>"img/"+k+".webp"</script>
 <script src="peerjs.min.js"></script>
-<script src="game.js?v=0486f128"></script>
+<script src="game.js?v=dd4b3459"></script>
 </body>
 </html>
