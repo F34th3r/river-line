@@ -157,6 +157,10 @@ input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; hei
 .picking #tray { background: rgba(17, 14, 12, .82) !important; }
 #row button, #presets button, #slide button { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 
+/* the pot is a plain number on the felt; the cards themselves are readable now */
+#pot, .capsule #pot { background: none !important; box-shadow: none !important; text-shadow: 0 1px 2px #000, 0 0 9px rgba(0, 0, 0, .85); margin-top: 0 !important; font-weight: 700; } .bd { display: none !important; }
+.picking #pot { opacity: 0; }
+
 /* Round three: painted cards, the travelling case, the dock, talk, the trolley, the map and the newspaper */
 :root { --gold: linear-gradient(180deg, #f3d798, #c08a3a 48%, #8a5a20 52%, #dcb168); }
 #screen.full { padding: 0; }
