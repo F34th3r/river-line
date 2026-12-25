@@ -155,6 +155,7 @@ input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; hei
   .tag .plate { background: rgba(12, 9, 7, .84); padding: 6px 14px 7px; min-width: 92px; } .tag .plate b { font-size: 18px; } .tag .plate span { font-size: 21px; color: #ffd68a; } #cash { background: rgba(12, 9, 7, .9); } #cash b { font-size: 28px; color: #ffdc98; } #cash small { font-size: 16px; color: #e9dcc4; } #mine b { font-size: 22px; } #plaque b { font-size: 21px; } #plaque span { font-size: 19px; color: #e9dcc4; } #picked { font-size: 34px; } #picked small { font-size: 17px; opacity: .9; }
 }
 .picking #tray { background: rgba(17, 14, 12, .82) !important; }
+#row button, #presets button, #slide button { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 
 /* Round three: painted cards, the travelling case, the dock, talk, the trolley, the map and the newspaper */
 :root { --gold: linear-gradient(180deg, #f3d798, #c08a3a 48%, #8a5a20 52%, #dcb168); }
