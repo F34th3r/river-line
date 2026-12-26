@@ -43,7 +43,7 @@ h1, h2, h3, p { margin: 0; text-wrap: balance; }
 .tag .say { position: absolute; bottom: calc(100% + 5px); padding: 3px 11px 4px; border-radius: 8px; background: var(--paper); color: var(--ink); font-weight: 600; font-size: 15px; white-space: nowrap; opacity: 0; transform: translateY(6px) scale(.92); transition: opacity .16s, transform .2s cubic-bezier(.2, 1.5, .4, 1); }
 .tag .say.on { opacity: 1; transform: none; } .tag .say.hot { background: var(--wine); color: var(--paper); } .tag .say.pine { background: var(--pine); color: var(--paper); } .tag .say.gone { background: #4a423a; color: var(--dim); }
 .tag .odds { position: absolute; top: calc(100% + 4px); font-size: 24px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px #000, 0 0 3px #000; }
-#pot { position: absolute; left: 0; top: 0; padding: 3px 12px 4px; border-radius: 20px; background: rgba(17, 14, 12, .66); font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; will-change: transform; } #pot small { color: var(--dim); font-size: 14px; font-weight: 500; margin-right: 6px; } .bd { display: none; gap: 3px; justify-content: center; margin: 3px -5px 3px; } .bd i { font: 700 18px/1 var(--sans); padding: 5px 5px 4px; min-width: 29px; text-align: center; border-radius: 5px; background: #efe5cf; } .bd em { font: 16px/1 system-ui, sans-serif; margin-left: 1px; } @media (max-width: 620px), (max-height: 480px) { .bd { display: flex; } #pot { text-align: center; border-radius: 14px; } }
+#pot { text-shadow: 0 1px 2px #000, 0 0 9px rgba(0, 0, 0, .85); font-weight: 700; position: absolute; left: 0; top: 0; padding: 3px 12px 4px; border-radius: 20px; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; will-change: transform; } #pot small { color: var(--dim); font-size: 14px; font-weight: 500; margin-right: 6px; }@media (max-width: 620px), (max-height: 480px) {#pot { text-align: center; border-radius: 14px; } }
 
 #subs { position: absolute; left: 50%; bottom: calc(var(--b) + 84px); transform: translateX(-50%); width: min(47vw, 700px); text-align: center; font: 400 clamp(19px, 2.1vw, 26px)/1.25 var(--serif); text-shadow: 0 1px 3px #000, 0 2px 16px #000; opacity: 0; transition: opacity .22s, bottom .3s; text-wrap: balance; } #subs.on { opacity: 1; } #hud:has(#tray:not([hidden])) #subs { bottom: calc(var(--b) + 212px); } #subs b { font: 600 .72em var(--sans); margin-right: .5em; } #subs span { padding: 1px 13px 3px; border-radius: 13px; background: rgba(17, 14, 12, .6); -webkit-box-decoration-break: clone; box-decoration-break: clone; } .film #subs span { background: none; }
 .film #subs { width: min(92vw, 760px); bottom: calc(var(--b) + max(5vh, calc((100vh - 100vw / 2.39) / 2 + 14px))); }
@@ -69,7 +69,6 @@ h1, h2, h3, p { margin: 0; text-wrap: balance; }
 input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; background: none; margin: 0; cursor: pointer; touch-action: none; } input[type=range]::-webkit-slider-runnable-track { height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--brass) var(--p, 0%), rgba(244, 236, 220, .2) var(--p, 0%)); } input[type=range]::-moz-range-track { height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--brass) var(--p, 0%), rgba(244, 236, 220, .2) var(--p, 0%)); } input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; margin-top: -11.5px; background: var(--paper); border: 6px solid var(--wine); box-shadow: 0 2px 8px rgba(0, 0, 0, .5); } input[type=range]::-moz-range-thumb { width: 19px; height: 19px; border-radius: 50%; background: var(--paper); border: 6px solid var(--wine); }
 #bSkip { height: 44px; padding: 0 20px; border-radius: 22px; background: var(--glass); font-weight: 600; } #bSkip.on { background: var(--brass); color: var(--ink); }
 #use { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; transition: opacity .2s; } #use:empty { display: none; } #use button { height: 44px; padding: 0 17px; border-radius: 22px; background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); } #use button.quiet { background: var(--glass); color: var(--paper); }
-
 
 .hint { color: var(--dim); font-size: 15px; line-height: 1.4; } @media (hover: none) { .keys { display: none; } }
 /* full screens: title, chapter, choices, menus */
@@ -148,17 +147,14 @@ input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; hei
 /* the bar moves aside for the chip counter, and only as far as it has to */
 @media (min-aspect-ratio: 1/1) and (min-height: 481px) { .capsule #act { --w: min(680px, calc(85vw - 130px)); --s: 100px; width: var(--w); left: max(0px, calc(var(--s) + var(--w) / 2 - 35vw)); } .capsule.party-on #act { --w: min(680px, calc(85vw - 200px)); --s: 135px; } }
 
-/* easier to read: the cards on the table repeated under the pot, stronger on phones and also on tablets */
-.bd i { background: #fffaf0; box-shadow: 0 2px 5px rgba(0, 0, 0, .45); }
+/* easier to read on tablets */
 @media (pointer: coarse) and (min-width: 621px) and (min-height: 481px) {
-  #pot { margin-top: -38px; text-align: center; border-radius: 18px; padding: 6px 16px 8px; font-size: 25px; background: rgba(12, 9, 7, .86); } #pot small { font-size: 18px; color: #e9dcc4; } .bd { display: flex; gap: 6px; margin: 6px -4px 2px; } .bd i { font-size: 33px; min-width: 52px; padding: 9px 7px 7px; border-radius: 9px; } .bd em { font-size: 30px; }
+  #pot { text-align: center; border-radius: 18px; padding: 6px 16px 8px; font-size: 25px; } #pot small { font-size: 18px; color: #e9dcc4; }
   .tag .plate { background: rgba(12, 9, 7, .84); padding: 6px 14px 7px; min-width: 92px; } .tag .plate b { font-size: 18px; } .tag .plate span { font-size: 21px; color: #ffd68a; } #cash { background: rgba(12, 9, 7, .9); } #cash b { font-size: 28px; color: #ffdc98; } #cash small { font-size: 16px; color: #e9dcc4; } #mine b { font-size: 22px; } #plaque b { font-size: 21px; } #plaque span { font-size: 19px; color: #e9dcc4; } #picked { font-size: 34px; } #picked small { font-size: 17px; opacity: .9; }
 }
 .picking #tray { background: rgba(17, 14, 12, .82) !important; }
 #row button, #presets button, #slide button { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 
-/* the pot is a plain number on the felt; the cards themselves are readable now */
-#pot, .capsule #pot { background: none !important; box-shadow: none !important; text-shadow: 0 1px 2px #000, 0 0 9px rgba(0, 0, 0, .85); margin-top: 0 !important; font-weight: 700; } .bd { display: none !important; }
 .picking #pot { opacity: 0; }
 
 /* Round three: painted cards, the travelling case, the dock, talk, the trolley, the map and the newspaper */
