@@ -1,6 +1,6 @@
 // Everything static: road, verges, kerbs, barriers, landscape, trees, grass, buildings, crowd.
 import { THREE, U, std, raw, rep, tex, texArray, Q, GLSL_NOISE, GLSL_FOG } from './gfx.js';
-import { dec, KERB_W, kerbProfile } from './track.js';
+import { dec, KERB_W, kerbProfile } from './track.js'; import { ROAD_LITE, TERRAIN_LITE } from './lite.js';
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, clamp = (x, a, b) => x < a ? a : x > b ? b : x, DYN = THREE.DynamicDrawUsage;
 export const BOX = {"pine":[0.00146484375,0.00146484375,0.49658203125,0.32861328125],"oak":[0.50341796875,0.00146484375,0.99853515625,0.50146484375],"cyp":[0.00146484375,0.33837890625,0.20751953125,0.99267578125],"bush":[0.21630859375,0.51123046875,0.71142578125,0.95849609375],"grass":[0.71923828125,0.51123046875,0.99462890625,0.99072265625]};
 const TRK = /* glsl */`uniform sampler2D uTrk;uniform vec4 uTrkI;vec4 trk(float s,float r){return textureLod(uTrk,vec2(s/uTrkI.x+.5/uTrkI.z,(r+.5)*.25),0.);}`;
@@ -27,7 +27,7 @@ export class World {
     const mat = this.roadMat = std({ roughness: .9, metalness: 0 }, sh => {
       rep(sh, 'v', '#include <common>', '#include <common>\nattribute vec2 st;varying vec2 vST;'); rep(sh, 'v', '#include <begin_vertex>', '#include <begin_vertex>\nvST=st;');
       rep(sh, 'f', '#include <lights_pars_begin>', `#include <lights_pars_begin>\nvarying vec2 vST;uniform mediump sampler2DArray tAl,tNm;uniform vec4 uLine;uniform sampler2D uPc,uPd;uniform mat4 uPvp;uniform float uSsr;${TRK}\nfloat ln(float x,float w,float f){return 1.-smoothstep(w-f,w+f,abs(x));}\nvec2 gDN;float gRg,gWetK;vec4 gLn;uniform vec3 uSunCol;\n#define uSunL dot(uSunCol,vec3(.3,.6,.1))\n`);
-      rep(sh, 'f', '#include <map_fragment>', /* glsl */`
+      rep(sh, 'f', '#include <map_fragment>', Q.lite ? ROAD_LITE : /* glsl */`
         float s=vST.x,t=vST.y,lap=mod(s,uTrkI.x);vec4 k0=trk(s,0.),k3=trk(s,3.);float W=k0.x,at=abs(t),e=at-W;bool left=t>0.;vec4 sd=trk(s,left?1.:2.);float fT=fwidth(t)*.7+.001,fS=fwidth(s)*.7+.001;vec2 uv=wpos.xz;float dist=length(wpos-cameraPosition);
         float n1=vn(uv*.7),n2=vn(uv*2.9),mac=fbm(uv*.045),mid=fbm(uv*.33+9.);
         float near=smoothstep(60.,8.,dist);
@@ -87,7 +87,7 @@ export class World {
       vec3 c=mix(vec3(.60,.58,.54),vec3(.42,.030,.022),red);float wr=smoothstep(.36,.72,m*.7+n*.35+.10*smoothstep(.2,.9,vK.y));vec3 a=texture2D(tA,uv*1.1).rgb*1.25;c=mix(c,a,wr*.34);
       float rub=smoothstep(.95,.05,abs(vK.y-.42)*1.35)*smoothstep(.35,.75,vn(vec2(vK.x*.10,vK.y*2.3)));c*=1.-.62*rub;float rib=sin(vK.x*10.5*2.);c*=.93+.07*rib;c*=smoothstep(1.3,1.18,vK.y)*.55+.45;gRg=mix(.52,.8,wr)-.08*rub-uWet*.38;c*=1.-.35*uWet;gDN=(texture2D(tAn,uv*1.1).rg*2.-1.)*.28;diffuseColor.rgb=c;`);
       rep(sh, 'f', '#include <roughnessmap_fragment>', 'float roughnessFactor=gRg;'); rep(sh, 'f', '#include <normal_fragment_maps>', 'normal=normalize(normal+toViewDir(vec3(gDN.x,0.,gDN.y)));'); }, { tA: { value: this.t.asphalt }, tAn: { value: this.t.asphalt_n } }, 'kerb');
-    const m = mesh(pos, null, { st: [st, 4] }, ix, mat); m.renderOrder = 0; m.frustumCulled = false; this.scene.add(m); this.kerbM = m;
+    const K = this.kerbM = new THREE.Group(); K.matrixAutoUpdate = false; const all = new THREE.BufferGeometry(); all.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); all.setIndex(ix); all.computeVertexNormals(); const nr = all.attributes.normal.array, CH = 3600; for (let a = 0; a < ix.length; a += CH) { const mp = new Map(), P = [], N2 = [], S2 = [], X = []; for (let i = a; i < Math.min(ix.length, a + CH); i++) { const v = ix[i]; let q = mp.get(v); if (q === undefined) { mp.set(v, q = mp.size); P.push(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); N2.push(nr[v * 3], nr[v * 3 + 1], nr[v * 3 + 2]); S2.push(st[v * 4], st[v * 4 + 1], st[v * 4 + 2], st[v * 4 + 3]); } X.push(q); } const m = mesh(P, N2, { st: [S2, 4] }, X, mat); m.renderOrder = 0; K.add(m); } this.scene.add(K);
   }
   // ------------------------------------------------------------ swept profiles along the corridor border
   sweep(sd, a, b, prof, off = 0, step = 1, mir = false) { // prof: [out, height, v]; returns arrays
@@ -151,7 +151,7 @@ export class World {
   // ------------------------------------------------------------ landscape
   terrain() {
     const d = this.d, t = this.t; const mat = std({ roughness: .97 }, sh => {
-      rep(sh, 'f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\nuniform sampler2D tG,tM,tMn;vec2 gDN;'); rep(sh, 'f', '#include <map_fragment>', /* glsl */`
+      rep(sh, 'f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\nuniform sampler2D tG,tM,tMn;vec2 gDN;'); rep(sh, 'f', '#include <map_fragment>', Q.lite ? TERRAIN_LITE : /* glsl */`
       vec2 uv=wpos.xz;float dist=length(wpos-cameraPosition);vec3 gn=toWorldDir(normalize(vNormal));float sl=1.-gn.y,near=smoothstep(260.,40.,dist);
       vec3 m1=texture2D(tM,uv*.115).rgb,m2=texture2D(tM,mat2(.8,.6,-.6,.8)*uv*.031).rgb,g1=texture2D(tG,uv*.13).rgb;float a=fbm(uv*.0052),b=fbm(uv*.021+4.),c=vn(uv*.31);vec3 col=mix(m1,m2,.45);col*=.72+.55*b;
       col=mix(col,g1*vec3(1.15,1.12,1.0),smoothstep(.45,.68,a+.25*(b-.5))*.75);
@@ -172,9 +172,9 @@ export class World {
     by.tyrewall = []; for (const sd of [0, 1]) for (const [a, b] of this.runs(i => T.tyre[sd * N + i] > .5)) for (let s = a * T.ds + 2; s < b * T.ds - 1; s += 3.9) { const sg = sd ? -1 : 1, o = T.at2(T.ro, sd, s) + T.at(T.w, s), p = T.pos(s, sg * (o - .52)); by.tyrewall.push({ t: 'tyrewall', p: [p.x, p.y - .03, p.z], r: Math.atan2(p.lz * sg, -p.lx * sg), s: 3.95 }); }
     const HM = { grandstand: 1, pits: 1 }, MR = new Set(['pits', 'tower', 'hauler', 'helicopter', 'crane']); const D = { grandstand: [95, 210], pits: [80, 170], village: [0, 700], bridge: [70, 200], gantry: [90, 260], tower: [0, 220], tvtower: [0, 90], farmhouse2: [0, 200], hauler: [0, 130], marshalpost: [0, 70], crane: [0, 90], pitwall: [0, 80], marshal: [0, 1e4], tyrewall: [26, 1e4] };
     for (const n in by) {
-      const l0 = this.part(sc, n + '_0'), l1 = this.part(sc, n + '_1'), lf = this.part(sc, n + '_F'), list = by[n]; if (!l0) { console.warn('no model', n); continue; } const map = await tex(`tex/${n}.jpg`, { srgb: true, repeat: false, max: 2048 }), mr = MR.has(n) ? await tex(`tex/${n}_mr.jpg`, { repeat: false, max: 1024 }) : null; prog && prog();
+      const l1 = this.part(sc, n + '_1'), l0 = this.part(sc, n + '_0') || l1, lf = this.part(sc, n + '_F'), list = by[n]; if (!l0) { console.warn('no model', n); continue; } const map = await tex(`tex/${n}.jpg`, { srgb: true, repeat: false, max: 2048 }), mr = MR.has(n) ? await tex(`tex/${n}_mr.jpg`, { repeat: false, max: 1024 }) : null; prog && prog();
       const mat = std({ map, roughness: mr ? 1 : .82, metalness: mr ? 1 : 0, roughnessMap: mr, metalnessMap: mr, vertexColors: true, side: n === 'grandstand' ? THREE.DoubleSide : THREE.FrontSide }, propPatch, {}, 'prop'), fm = std({ roughness: .85, vertexColors: true }, null, {}, 'propF'); const Y = new V3(0, 1, 0), q = new THREE.Quaternion(), mats = list.map(p => new M4().compose(new V3(...p.p), q.setFromAxisAngle(Y, p.r), new V3(p.s, p.s, p.s))), c = list.map(p => new V3(p.p[0], p.p[1] + p.s * .15, p.p[2]));
-      const mk = (l, m) => { if (!l) return null; const im = new THREE.InstancedMesh(l.g, m, list.length); im.instanceMatrix.setUsage(DYN); im.frustumCulled = false; im.count = 0; im.renderOrder = 4; this.scene.add(im); im.userData.pm = mats.map(a => a.clone().multiply(l.m)); return im; }; const o = { n, list, c, mats, L: [mk(l0, mat), mk(l1, mat), mk(lf, fm)], d: D[n] || [40, 1e4], r: list[0].s * .62, parts: [l0, l1, lf] };
+      const mk = (l, m) => { if (!l) return null; const im = new THREE.InstancedMesh(l.g, m, list.length); im.instanceMatrix.setUsage(DYN); im.frustumCulled = false; im.count = 0; im.renderOrder = 4; this.scene.add(im); im.userData.pm = mats.map(a => a.clone().multiply(l.m)); return im; }; const o = { n, list, c, mats, L: [mk(l0, mat), mk(l1, mat), mk(lf, fm)], d: Q.lite && l0 === l1 ? [0, (D[n] || [40, 1e4])[1]] : D[n] || [40, 1e4], r: list[0].s * .62, parts: [l0, l1, lf] };
       // shadow copies
       const sl = lf || l1 || l0, sn = n === 'village' || (this.q.lod < .7 && lf) ? null : (l1 || l0); if (sl) { const s = new THREE.InstancedMesh(sl.g, this.sh.dep, list.length); s.frustumCulled = false; mats.forEach((a, i) => s.setMatrixAt(i, a.clone().multiply(sl.m))); this.sh.stat.add(s); o.sf = s; if (sn) { const s2 = new THREE.InstancedMesh(sn.g, this.sh.dep, list.length); s2.frustumCulled = false; s2.count = 0; s2.userData.pm = mats.map(a => a.clone().multiply(sn.m)); this.sh.stat.add(s2); o.sn = s2; } } this.pr.push(o); this[n] = o;
     }

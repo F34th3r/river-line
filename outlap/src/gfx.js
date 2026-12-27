@@ -5,35 +5,57 @@ function noiseTex() { const n = 256, a = new Uint8Array(n * n); let s = 77; for 
 export const U = {
   uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(-.74, .24, -.62) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uWet: { value: 0 }, uRain: { value: 0 },
   uShF: { value: null }, uShS: { value: null }, uShA: { value: null }, uShB: { value: null }, uMF: { value: new THREE.Matrix4() }, uMS: { value: new THREE.Matrix4() }, uMA: { value: new THREE.Matrix4() }, uMB: { value: new THREE.Matrix4() }, uShTx: { value: new THREE.Vector4(1, 1, 1, 1) },
-  uFogTex: { value: null }, uFog: { value: new THREE.Vector4(.00016, .012, 20, 1) }, uSkyOff: { value: 0 }, uTrk: { value: null }, uTrkI: { value: new THREE.Vector4() }, uLogos: { value: null }, uProbe: { value: null }, uProbeK: { value: 0 }, uPlayer: { value: new THREE.Vector3() }, uLine: { value: new THREE.Vector4() }, uNz: { value: null }, uFlT: { value: null }, uPc: { value: null }, uPd: { value: null }, uPvp: { value: new THREE.Matrix4() }, uSsr: { value: 0 }, uFlP: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uFogTex: { value: null }, uFog: { value: new THREE.Vector4(.00016, .012, 20, 1) }, uSkyOff: { value: 0 }, uTrk: { value: null }, uTrkI: { value: new THREE.Vector4() }, uLogos: { value: null }, uProbe: { value: null }, uProbeK: { value: 0 }, uPlayer: { value: new THREE.Vector3() }, uLine: { value: new THREE.Vector4() }, uNz: { value: null }, uNq: { value: null }, uOct: { value: null }, uFogOct: { value: null }, uFlT: { value: null }, uPc: { value: null }, uPd: { value: null }, uPvp: { value: new THREE.Matrix4() }, uSsr: { value: 0 }, uFlP: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
 U.uNz.value = noiseTex();
 const C = THREE.ShaderChunk;
 export const GLSL_NOISE = /* glsl */`
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
+#ifdef LITE
+uniform sampler2D uNq;
+float vn(vec2 p){return texture2D(uNq,p*.015625).r;}
+float fbm(vec2 p){return texture2D(uNq,p*.03125).g;}
+#else
 uniform sampler2D uNz;
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return textureLod(uNz,(i+f+.5)*.00390625,0.).r;}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s/.9375;}
+#endif
 `;
 export const GLSL_FOG = /* glsl */`
-uniform sampler2D uFogTex; uniform vec4 uFog; uniform float uSkyOff;
+uniform vec4 uFog;
+#ifdef LITE
+uniform sampler2D uFogOct;
+vec3 fogColor3(vec3 v){v/=abs(v.x)+abs(v.y)+abs(v.z);vec2 p=v.y>=0.?v.xz:(1.-abs(v.zx))*vec2(v.x>=0.?1.:-1.,v.z>=0.?1.:-1.);return textureLod(uFogOct,p*.5+.5,0.).rgb;}
+#else
+uniform sampler2D uFogTex; uniform float uSkyOff;
 vec3 fogColor3(vec3 v){return texture2D(uFogTex,vec2(atan(v.z,v.x)*.15915494+uSkyOff,clamp(asin(clamp(v.y,-1.,1.))*.63661977,.03,.97))).rgb;}
+#endif
 vec3 haze(vec3 col,vec3 wp,vec3 cam){vec3 d=wp-cam;float L=length(d);vec3 v=d/max(L,1e-4);float q=d.y*uFog.y;float h0=exp(-uFog.y*max(cam.y-uFog.z,-20.));float t=abs(q)>1e-3?(1.-exp(-q))/q:1.;float f=1.-exp(-uFog.x*L*h0*t);return mix(col,fogColor3(v),clamp(f*uFog.w,0.,1.));}
 `;
 export const GLSL_SHADOW = /* glsl */`
 uniform highp sampler2DShadow uShF,uShS,uShA,uShB; uniform mat4 uMF,uMS,uMA,uMB; uniform vec4 uShTx; uniform vec3 uSunDir;
 float pcf9(highp sampler2DShadow m,vec3 c,float t){float s=0.;s+=texture(m,c)*4.;s+=(texture(m,c+vec3(t,0,0))+texture(m,c-vec3(t,0,0))+texture(m,c+vec3(0,t,0))+texture(m,c-vec3(0,t,0)))*2.;s+=texture(m,c+vec3(t,t,0))+texture(m,c+vec3(-t,t,0))+texture(m,c+vec3(t,-t,0))+texture(m,c+vec3(-t,-t,0));return s*.0625;}
 float pcf4(highp sampler2DShadow m,vec3 c,float t){t*=.6;return (texture(m,c+vec3(t,t*.4,0))+texture(m,c+vec3(-t*.4,t,0))+texture(m,c+vec3(-t,-t*.4,0))+texture(m,c+vec3(t*.4,-t,0)))*.25;}
+#ifdef LITE
+#define PS pcf4
+#define PF(m,c,t) texture(m,c)
+#else
+#define PS pcf9
+#define PF pcf4
+#endif
 float sunShadow(vec3 wp,vec3 n,float extra){
+#if defined(LITE)&&!defined(TRANS)
+  if(dot(n,uSunDir)<=0.)return 0.;
+#endif
   float nl=clamp(dot(n,uSunDir),0.,1.),so=sqrt(1.-nl*nl);
   vec3 c=(uMS*vec4(wp+n*(.10+.16*so)+uSunDir*extra,1.)).xyz;vec2 e=abs(c.xy-.5)*2.;float k=smoothstep(.99,.88,max(e.x,e.y)),s=1.;
-  if(k>0.)s=pcf9(uShS,c,uShTx.y*1.15);
-  if(k<1.){vec3 f=(uMF*vec4(wp+n*(.5+.8*so)+uSunDir*extra,1.)).xyz;e=abs(f.xy-.5)*2.;float sf=max(e.x,e.y)<1.?pcf4(uShF,f,uShTx.x*1.6):1.;s=mix(sf,s,k);}
+  if(k>0.)s=PS(uShS,c,uShTx.y*1.15);
+  if(k<1.){vec3 f=(uMF*vec4(wp+n*(.5+.8*so)+uSunDir*extra,1.)).xyz;e=abs(f.xy-.5)*2.;float sf=max(e.x,e.y)<1.?PF(uShF,f,uShTx.x*1.6):1.;s=mix(sf,s,k);}
 #ifndef NO_DYN_SHADOW
   c=(uMA*vec4(wp+n*(.012+.03*so),1.)).xyz;e=abs(c.xy-.5)*2.;float ka=smoothstep(1.,.86,max(e.x,e.y)),d=1.;
-  if(ka>0.&&c.z<1.)d=pcf9(uShA,c,uShTx.z*1.3);
-  if(ka<1.){vec3 b=(uMB*vec4(wp+n*(.05+.12*so),1.)).xyz;e=abs(b.xy-.5)*2.;float sb=max(e.x,e.y)<1.?pcf4(uShB,b,uShTx.w*1.6):1.;d=mix(sb,d,ka);}
+  if(ka>0.&&c.z<1.)d=PS(uShA,c,uShTx.z*1.3);
+  if(ka<1.){vec3 b=(uMB*vec4(wp+n*(.05+.12*so),1.)).xyz;e=abs(b.xy-.5)*2.;float sb=max(e.x,e.y)<1.?PF(uShB,b,uShTx.w*1.6):1.;d=mix(sb,d,ka);}
   s=min(s,d);
 #endif
   return s;}
@@ -86,10 +108,33 @@ export function hook(m, patch, extra = {}, name) {
 export const std = (o, patch, extra, name) => hook(new THREE.MeshStandardMaterial(o), patch, extra, name);
 export const phys = (o, patch, extra, name) => hook(new THREE.MeshPhysicalMaterial(o), patch, extra, name);
 export const rep = (sh, where, a, b) => { const k = where === 'v' ? 'vertexShader' : 'fragmentShader'; if (!sh[k].includes(a)) throw new Error('shader hook not found: ' + a); sh[k] = sh[k].replace(a, b); };
-export const raw = o => { const m = new THREE.ShaderMaterial({ ...o, uniforms: { ...o.uniforms } }); for (const k in U) if (new RegExp('\\b' + k + '\\b').test(o.fragmentShader + o.vertexShader)) m.uniforms[k] = U[k]; return m; };
+export const raw = o => { const m = new THREE.ShaderMaterial({ ...o, ...(Q.lite ? { defines: { ...o.defines, LITE: '' } } : {}), uniforms: { ...o.uniforms } }); for (const k in U) if (new RegExp('\\b' + k + '\\b').test(o.fragmentShader + o.vertexShader)) m.uniforms[k] = U[k]; return m; };
 // ---------------------------------------------------------------- textures
 const loader = new THREE.ImageLoader();
 export const Q = { tex: 1, aniso: 8 }; // quality switches set by main
+// ---------------------------------------------------------------- light shaders for phones: baked noise, small shadow filters, one lookup for ambient light and reflections
+export function setLite() {
+  Q.lite = true; C.common = '#define LITE\n' + C.common;
+  // R: value noise (64 cells), G, B: four octaves of it (32 cells), A: broad value noise (16 cells)
+  const n = 512, a = new Uint8Array(n * n * 4), rnd = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return (s >>> 8) / 16777216; }, S = f => f * f * (3 - 2 * f);
+  const layer = (cells, seed, amp, out) => { const r = rnd(seed), L = new Float32Array(cells * cells), k = cells / n; for (let i = 0; i < 40; i++) r(); for (let i = 0; i < L.length; i++) L[i] = r(); const X = new Int32Array(n), F = new Float32Array(n); for (let i = 0; i < n; i++) { const p = (i + .5) * k; X[i] = p | 0; F[i] = S(p - X[i]); } for (let y = 0; y < n; y++) { const y0 = X[y] * cells, y1 = (X[y] + 1) % cells * cells, fy = F[y]; for (let x = 0; x < n; x++) { const x0 = X[x], x1 = (x0 + 1) % cells, fx = F[x], p = L[y0 + x0] + (L[y0 + x1] - L[y0 + x0]) * fx, q = L[y1 + x0] + (L[y1 + x1] - L[y1 + x0]) * fx; out[y * n + x] += amp * (p + (q - p) * fy); } } };
+  const ch = [[[64, 11, 1]], [[32, 23, .5333], [64, 31, .2667], [128, 47, .1333], [256, 59, .0667]], [[32, 71, .5333], [64, 83, .2667], [128, 97, .1333], [256, 103, .0667]], [[16, 127, 1]]]; ch.forEach((l, c) => { const f = new Float32Array(n * n); for (const [cells, seed, amp] of l) layer(cells, seed, amp, f); for (let i = 0; i < f.length; i++) a[i * 4 + c] = f[i] * 255; });
+  const t = new THREE.DataTexture(a, n, n, THREE.RGBAFormat, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; U.uNq.value = t;
+  C.envmap_physical_pars_fragment = /* glsl */`
+#ifdef USE_ENVMAP
+ uniform sampler2D uOct;
+ vec3 octL(vec3 d,float l){d=inverseTransformDirection(d,viewMatrix);d/=abs(d.x)+abs(d.y)+abs(d.z);vec2 p=d.y>=0.?d.xz:(1.-abs(d.zx))*vec2(d.x>=0.?1.:-1.,d.z>=0.?1.:-1.);return textureLod(uOct,p*.5+.5,l).rgb*envMapIntensity;}
+ vec3 getIBLIrradiance(const in vec3 normal){return PI*octL(normal,5.);}
+ vec3 getIBLRadiance(const in vec3 viewDir,const in vec3 normal,const in float roughness){return octL(normalize(mix(reflect(-viewDir,normal),normal,roughness*roughness)),roughness*5.);}
+#endif
+`;
+}
+// the blurred sky light of three.js, unfolded onto one square whose mip levels are the roughness
+function octEnv(r, env) {
+  const S = 512, h = env.image?.height || env.source?.data?.height || 1024, mm = Math.log2(h) - 2, f = x => { const s = String(x); return /[.e]/.test(s) ? s : s + '.0'; }, rt = new THREE.WebGLRenderTarget(S, S, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+  const m = new THREE.ShaderMaterial({ uniforms: { e: { value: env }, k: { value: 0 } }, defines: { ENVMAP_TYPE_CUBE_UV: '', CUBEUV_TEXEL_WIDTH: f(1 / (3 * Math.max(2 ** mm, 112))), CUBEUV_TEXEL_HEIGHT: f(1 / h), CUBEUV_MAX_MIP: f(mm) }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: '#include <common>\n#include <cube_uv_reflection_fragment>\nuniform sampler2D e;uniform float k;varying vec2 v;void main(){vec2 p=v*2.-1.;vec3 d=vec3(p.x,1.-abs(p.x)-abs(p.y),p.y);if(d.y<0.)d.xz=(1.-abs(d.zx))*vec2(d.x>=0.?1.:-1.,d.z>=0.?1.:-1.);gl_FragColor=vec4(textureCubeUV(e,normalize(d),k).rgb,1.);}', depthTest: false, depthWrite: false });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), s = new THREE.Scene(), c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), o = r.getRenderTarget(); q.frustumCulled = false; s.add(q); for (let l = 0; l < 6; l++) { m.uniforms.k.value = l / 5; rt.viewport.set(0, 0, S >> l, S >> l); r.setRenderTarget(rt, 0, l); r.render(s, c); rt.texture.generateMipmaps = false; } r.setRenderTarget(o); m.dispose(); q.geometry.dispose(); return rt;
+}
 export async function tex(url, { srgb = false, repeat = true, max = 4096, aniso, flipY = false, mips = true, filter } = {}) {
   if (Q.phone && /steering\.|village|pits\./.test(url)) max = Math.min(max, 1024); let img = await loader.loadAsync(url); const lim = Math.max(64, max * Q.tex); if (img.width > lim) { const c = document.createElement('canvas'); c.width = lim; c.height = Math.round(img.height * lim / img.width); const x = c.getContext('2d', { alpha: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); img = c; }
   const t = new THREE.Texture(img); t.flipY = flipY; t.wrapS = t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso ?? Q.aniso; t.generateMipmaps = mips; t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.needsUpdate = true; return t;
@@ -127,11 +172,13 @@ export class Sky {
     const a = m.az * Math.PI / 180, e = m.el * Math.PI / 180, sa = (m.sa ?? m.az) * Math.PI / 180; U.uSunDir.value.set(Math.cos(sa) * Math.cos(e), Math.sin(e), -Math.sin(sa) * Math.cos(e)); U.uFlP.value.w = m.flood ? 1 : 0; U.uSkyOff.value = m.u - Math.atan2(-Math.sin(a), Math.cos(a)) / (2 * Math.PI); const ev = (m.vis ?? m.el) * Math.PI / 180; this.mat.uniforms.uSunVis.value.set(Math.cos(a) * Math.cos(ev), Math.sin(ev), -Math.sin(a) * Math.cos(ev));
     U.uSunCol.value.setRGB(...m.sun).multiplyScalar(m.sunI); this.sun.color.setRGB(...m.sun); this.sun.intensity = m.sunI; this.sun.position.copy(U.uSunDir.value).multiplyScalar(100); this.u.uHdr.value = m.hdr; this.u.uGlow.value = m.glow; this.u.uSkyI.value = m.skyI; U.uFog.value.set(...m.fog); U.uWet.value = m.wet || 0; U.uRain.value = m.rain || 0;
     // ambient light + reflections from the sky itself
-    const s = new THREE.Scene(), k = this.mesh.clone(); this.u.uClip.value = m.sunI * (m.flood ? .05 : .16) * Math.sin(e) + .22 * m.skyI; const g = this.u.uGlow.value; this.u.uGlow.value = g * .25; this.u.uEnc.value = 0; s.add(k); if (this.env) this.env.dispose(); this.env = this.pm.fromScene(s, .012, .1, 1000); this.u.uGlow.value = g; this.u.uClip.value = 0; this.u.uEnc.value = 1; this.scene.environment = this.env.texture; this.scene.environmentIntensity = m.amb;
+    const s = new THREE.Scene(), k = this.mesh.clone(); this.u.uClip.value = m.sunI * (m.flood ? .05 : .16) * Math.sin(e) + .22 * m.skyI; const g = this.u.uGlow.value; this.u.uGlow.value = g * .25; this.u.uEnc.value = 0; s.add(k); if (this.env) this.env.dispose(); this.env = this.pm.fromScene(s, .012, .1, 1000); this.u.uGlow.value = g; this.u.uClip.value = 0; this.u.uEnc.value = 1; this.scene.environment = this.env.texture; this.scene.environmentIntensity = m.amb; if (Q.lite) { this.oct?.dispose(); this.oct = octEnv(this.r, this.env.texture); U.uOct.value = this.oct.texture; }
     // small blurred copy of the sky for the haze colour
     const W = 64, H = 16, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; const c2 = document.createElement('canvas'); c2.width = 256; c2.height = 64; const y = c2.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(t.image, 0, 0, 256, 64); x.drawImage(c2, 0, 0, W, H); const px = x.getImageData(0, 0, W, H).data, f = new Float32Array(W * H * 4), sd = U.uSunDir.value, sc = U.uSunCol.value;
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let r = 0, gg = 0, b = 0, n = 0; const J = H - 1 - j; for (let dj = -1; dj <= 1; dj++) for (let di = -2; di <= 2; di++) { const q = ((Math.min(H - 1, Math.max(0, J + dj))) * W + (i + di + W) % W) * 4; r += (px[q] / 255) ** 2.2; gg += (px[q + 1] / 255) ** 2.2; b += (px[q + 2] / 255) ** 2.2; n++; } const el = (j + .5) / H * Math.PI / 2, az = ((i + .5) / W - U.uSkyOff.value) * 2 * Math.PI, mm = Math.max(0, Math.cos(az) * Math.cos(el) * sd.x + Math.sin(el) * sd.y + Math.sin(az) * Math.cos(el) * sd.z), gl = m.glow * (mm ** 6 * .05 + mm ** 24 * .10), o = (j * W + i) * 4; f[o] = (r / n * m.skyI + sc.r * gl); f[o + 1] = (gg / n * m.skyI + sc.g * gl); f[o + 2] = (b / n * m.skyI + sc.b * gl); f[o + 3] = 1; }
-    const hf = new Uint16Array(f.length); for (let i = 0; i < f.length; i++) hf[i] = THREE.DataUtils.toHalfFloat(f[i]); if (U.uFogTex.value) U.uFogTex.value.dispose(); const ft = new THREE.DataTexture(hf, W, H, THREE.RGBAFormat, THREE.HalfFloatType); ft.wrapS = THREE.RepeatWrapping; ft.magFilter = ft.minFilter = THREE.LinearFilter; ft.needsUpdate = true; U.uFogTex.value = ft; return m;
+    const hf = new Uint16Array(f.length); for (let i = 0; i < f.length; i++) hf[i] = THREE.DataUtils.toHalfFloat(f[i]); if (U.uFogTex.value) U.uFogTex.value.dispose(); const ft = new THREE.DataTexture(hf, W, H, THREE.RGBAFormat, THREE.HalfFloatType); ft.wrapS = THREE.RepeatWrapping; ft.magFilter = ft.minFilter = THREE.LinearFilter; ft.needsUpdate = true; U.uFogTex.value = ft;
+    if (Q.lite) { const n = 64, g = new Uint16Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let X = (i + .5) / n * 2 - 1, Z = (j + .5) / n * 2 - 1, Y = 1 - Math.abs(X) - Math.abs(Z); if (Y < 0) { const x = X; X = (1 - Math.abs(Z)) * (x >= 0 ? 1 : -1); Z = (1 - Math.abs(x)) * (Z >= 0 ? 1 : -1); } const l = Math.hypot(X, Y, Z), u = (((Math.atan2(Z, X) / (2 * Math.PI) + U.uSkyOff.value) % 1 + 1) % 1) * W - .5, v = Math.min(.97, Math.max(.03, Math.asin(Y / l) * 2 / Math.PI)) * H - .5, x0 = Math.floor(u), y0 = Math.max(0, Math.floor(v)), fx = u - x0, fy = Math.max(0, v - y0), y1 = Math.min(H - 1, y0 + 1), at = (x, y, k) => f[(y * W + (x + W) % W) * 4 + k]; for (let k = 0; k < 3; k++) g[(j * n + i) * 4 + k] = THREE.DataUtils.toHalfFloat((at(x0, y0, k) * (1 - fx) + at(x0 + 1, y0, k) * fx) * (1 - fy) + (at(x0, y1, k) * (1 - fx) + at(x0 + 1, y1, k) * fx) * fy); g[(j * n + i) * 4 + 3] = 15360; } if (U.uFogOct.value) U.uFogOct.value.dispose(); const o = new THREE.DataTexture(g, n, n, THREE.RGBAFormat, THREE.HalfFloatType); o.magFilter = o.minFilter = THREE.LinearFilter; o.needsUpdate = true; U.uFogOct.value = o; }
+    return m;
   }
 }
 // ---------------------------------------------------------------- sun shadows
