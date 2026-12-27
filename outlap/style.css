@@ -67,3 +67,5 @@ claude-share{--claude-color:var(--dim);margin-left:-8px}
 @container app (orientation:portrait) and (max-width:700px){#menu{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;background:linear-gradient(0deg,rgba(7,12,15,.95) 0,rgba(7,12,15,.80) 46%,rgba(7,12,15,0) 74%)}#team{grid-row:1;justify-self:start;align-items:flex-start;text-align:left}#sw{justify-content:flex-start;max-width:none}#mcol{grid-row:2}#menu .word{display:none}#modes button small{display:none}#foot{flex-wrap:wrap}#tw{display:none}}
 #rot{color:var(--dim)}#rot:empty{display:none}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
+
+#yf{position:absolute;display:none;top:calc(64px + var(--st,0px));left:50%;transform:translateX(-50%);background:#f2cf1d;color:#16140a;font:700 17px/1 'Saira Condensed',sans-serif;padding:6px 12px 7px;border-radius:6px}body.yel #yf{display:block}body.touch #yf{top:calc(46px + var(--st));font-size:15px;padding:4px 10px 5px}

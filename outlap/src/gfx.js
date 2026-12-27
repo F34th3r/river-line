@@ -91,7 +91,7 @@ export const raw = o => { const m = new THREE.ShaderMaterial({ ...o, uniforms: {
 const loader = new THREE.ImageLoader();
 export const Q = { tex: 1, aniso: 8 }; // quality switches set by main
 export async function tex(url, { srgb = false, repeat = true, max = 4096, aniso, flipY = false, mips = true, filter } = {}) {
-  let img = await loader.loadAsync(url); const lim = Math.max(64, max * Q.tex); if (img.width > lim) { const c = document.createElement('canvas'); c.width = lim; c.height = Math.round(img.height * lim / img.width); const x = c.getContext('2d', { alpha: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); img = c; }
+  if (Q.phone && /steering\.|village|pits\./.test(url)) max = Math.min(max, 1024); let img = await loader.loadAsync(url); const lim = Math.max(64, max * Q.tex); if (img.width > lim) { const c = document.createElement('canvas'); c.width = lim; c.height = Math.round(img.height * lim / img.width); const x = c.getContext('2d', { alpha: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); img = c; }
   const t = new THREE.Texture(img); t.flipY = flipY; t.wrapS = t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso ?? Q.aniso; t.generateMipmaps = mips; t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 // several images in one sampler (keeps the road shader within 16 texture units)
