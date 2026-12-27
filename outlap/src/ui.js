@@ -43,6 +43,7 @@ export class UI {
   lights(n, on) { this.lt.forEach((e, i) => e.className = i % 5 < n ? 'on' : ''); $('lts').classList.toggle('on', on); $('ml').classList.toggle('on', on); }
   msg(t, sub = '', ms = 1800) { const e = $('msg'); e.textContent = t; if (sub) { const s = document.createElement('small'); s.textContent = sub; e.append(s); } e.classList.add('on'); clearTimeout(this.mst); this.mst = setTimeout(() => e.classList.remove('on'), ms); }
   radio(t, d) { $('rtx').textContent = t; $('rad').classList.add('on'); clearTimeout(this.rt); this.rt = setTimeout(() => $('rad').classList.remove('on'), d * 1000); }
+  place(up) { const e = $('mpp'); e.classList.remove('up', 'dn'); void e.offsetWidth; e.classList.add(up ? 'up' : 'dn'); } // phones: the position box flashes, nothing covers the road
   view(n) { const e = $('vn'); e.textContent = n; e.classList.add('on'); clearTimeout(this.vt); this.vt = setTimeout(() => e.classList.remove('on'), 1100); }
   // Phone controls: hold the left half to brake, the right half for gas. Steering comes from turning the phone, or from sliding the thumb that holds a pedal.
   touchInit(inp, cb) {
