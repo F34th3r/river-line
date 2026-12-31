@@ -1,0 +1,13 @@
+Sichtkontakt verwendet diese freien Bausteine:
+
+three.js, Copyright 2010-2025 three.js authors, MIT-Lizenz, https://github.com/mrdoob/three.js
+TensorFlow.js, Copyright Google LLC, Apache-Lizenz 2.0, https://github.com/tensorflow/tfjs
+MoveNet MultiPose und SinglePose Thunder (Körpererkennung), Google, Apache-Lizenz 2.0
+D-FINE-S (Gegenstände), Copyright 2024 The D-FINE Authors, Apache-Lizenz 2.0, https://github.com/Peterande/D-FINE
+  Gelernt an Objects365. Die Gewichte sind hier nur für private, nicht gewerbliche Nutzung gedacht.
+jsQR, Copyright Cosmo Wolfe, Apache-Lizenz 2.0, https://github.com/cozmo/jsQR
+qrcode-generator, Copyright Kazuhiko Arase, MIT-Lizenz, https://github.com/kazuhikoarase/qrcode-generator
+Sofia Sans und Sofia Sans Extra Condensed, Copyright The Sofia Sans Project Authors, SIL Open Font License 1.1
+
+Die Netze wurden umgerechnet und verkleinert (ganze Zahlen mit 8 Bit).
+MIT-Lizenz: https://opensource.org/license/mit   Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0   OFL: https://openfontlicense.org
